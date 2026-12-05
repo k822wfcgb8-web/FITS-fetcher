@@ -116,3 +116,8 @@ def test_choose_folder_result_and_cancel(monkeypatch):
     assert folders.choose_folder("p", "~") == "/Volumes/Data/Astro"
     monkeypatch.setattr(subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 1, "", "User canceled. (-128)"))
     assert folders.choose_folder("p", "~") is None
+
+
+def test_default_output_dir_is_documents_claude_projects():
+    from pathlib import Path
+    assert Settings().output_dir == str(Path.home() / "Documents" / "Claude Projects" / "FITS-Fetcher")
