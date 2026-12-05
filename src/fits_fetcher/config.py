@@ -22,7 +22,7 @@ def log_path() -> Path:
 
 @dataclass
 class Settings:
-    output_dir: str = str(Path.home() / "FITS-fetcher")
+    output_dir: str = str(Path.home() / "Documents" / "Claude Projects" / "FITS-Fetcher")  # Robert, 2026-12-05
     cache_dir: str = user_cache_dir(APP)
     size_warning_gb: float = 5.0             # S-26
     parallel_downloads: int = 3              # S-28, per archive
