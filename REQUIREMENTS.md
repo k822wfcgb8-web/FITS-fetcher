@@ -387,6 +387,7 @@ Some pipelines blank the centres of saturated stars (as NaN or 0), which shows u
 | Q-99 | Planet and moon sets (REQ-80): **Proposed → not reprojected**: the WCS lines up the stars, not the moving body. The set's summary says why. | **open** |
 | Q-100 | Joining several images of one filter (ESO pawprints REQ-12, Pan-STARRS across projection cells REQ-68, neighbouring 2MASS/WISE images REQ-86): **Proposed → not in this build.** That is mosaicking, a separate step that can reuse this code next. | **open** |
 | Q-101 | New dependency: **Proposed → add the `reproject` package** (Astropy-affiliated, BSD-3, compatible with GPL v3 as for REQ-34). | **open** |
+
 ---
 
 ## Revision History
