@@ -1,8 +1,8 @@
 # Specification: Multi-Archive Astronomical Image Retriever for Amateur Image Processing
 
-**Version:** 1.23b (CADC choices awaiting review)
+**Version:** 1.24-draft (reprojection questions open; CADC choices awaiting review)
 **Date:** 2026-10-21
-**Status:** All open questions resolved; Q-89–Q-92 (CADC module) were decided while building it and await your review; Q-93 was confirmed by CADC. Remaining *(verify)* items must be checked against archive documentation during implementation.
+**Status:** All open questions resolved; Q-89–Q-92 (CADC module) were decided while building it and await your review; Q-93 was confirmed by CADC. Q-95–Q-101 (reprojection, REQ-24) are open. Remaining *(verify)* items must be checked against archive documentation during implementation.
 
 > **How to read this draft**
 > - **REQ-xx** is a requirement taken from your request (or a direct consequence of it).
@@ -282,7 +282,7 @@ Some pipelines blank the centres of saturated stars (as NaN or 0), which shows u
 
 ---
 
-## 12. Question Log (all resolved)
+## 12. Question Log
 
 | ID | Topic | Blocking for v1? |
 |---|---|---|
@@ -380,7 +380,13 @@ Some pipelines blank the centres of saturated stars (as NaN or 0), which shows u
 | Q-92 | CADC delivery: **decided at build → box 1.5× the object from CADC's cutout, on the file's grid (REQ-97)** | awaiting review |
 | ~~Q-93~~ | CADC thumbnails: **decided at build → made by the app from a thinned cutout (REQ-98); CADC confirmed the `SUB` step usage (verification step 25)** | — |
 | ~~Q-94~~ | Telling blank pixels and chip gaps from real zeros in PixInsight: **resolved → optional DATA + GAPS mask beside each image, a combined mask per grid, and a 'chip gap' chip (REQ-101–REQ-104)** | — |
-
+| Q-95 | Reprojection output: replace each image, or save reprojected copies beside the originals? **Proposed → copies in a `Reprojected` subfolder of each set folder; originals kept.** A product in two sets (S-29) can get a different target grid in each, and keeping the original means turning reprojection off never forces a new download. | **open** |
+| Q-96 | Reprojection area: **Proposed → the finest-resolution image's own pixel grid and size (REQ-29), after its cutout and trim.** Other filters are resampled onto it, blank where they don't cover it, so no file grows beyond the finest image's size. Images already on that grid (REQ-60 partners) are copied unchanged. Ties go to the image covering the object's centre, then the deepest. | **open** |
+| Q-97 | Resampling method: **Proposed → bilinear interpolation (`reproject_interp`), values kept per pixel, no rescaling for pixel area**; the method is recorded in the header. Flux-conserving `reproject_exact` is smoother but several times slower. Both are linear, so linearity is kept. | **open** |
+| Q-98 | When it runs: **Proposed → after every image of a set is saved, as a set-level step reading the saved files**, so REQ-41's order becomes "each image's chain, then reprojection of the set". Blank pixels come from the data mask when one was saved, else exact zeros count as blank; zeros are never interpolated into data and NaN-to-0 (REQ-22) happens again last. | **open** |
+| Q-99 | Planet and moon sets (REQ-80): **Proposed → not reprojected**: the WCS lines up the stars, not the moving body. The set's summary says why. | **open** |
+| Q-100 | Joining several images of one filter (ESO pawprints REQ-12, Pan-STARRS across projection cells REQ-68, neighbouring 2MASS/WISE images REQ-86): **Proposed → not in this build.** That is mosaicking, a separate step that can reuse this code next. | **open** |
+| Q-101 | New dependency: **Proposed → add the `reproject` package** (Astropy-affiliated, BSD-3, compatible with GPL v3 as for REQ-34). | **open** |
 ---
 
 ## Revision History
