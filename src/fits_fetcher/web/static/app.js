@@ -65,6 +65,7 @@ async function init() {
   $("opt-repair").checked = info.settings.star_repair;   // REQ-61: pre-set from the saved settings
   $("opt-cutout").checked = info.settings.cutout;
   $("opt-mask").checked = info.settings.data_mask;
+  $("opt-reproject").checked = info.settings.reproject;
   buildSettingsForm();
   for (const name of [...info.archives, ...info.planned]) {
     const available = info.archives.includes(name);
@@ -553,7 +554,7 @@ $("download").addEventListener("click", async () => {
 
   const body = {
     target: state.target, star_repair: $("opt-repair").checked, cutout: $("opt-cutout").checked,
-    data_mask: $("opt-mask").checked,
+    data_mask: $("opt-mask").checked, reproject: $("opt-reproject").checked,
     items: items.map((p) => ({ key: p.key, sets: setsContaining(p.key) })),
   };
   $("download").disabled = true;
@@ -603,8 +604,9 @@ function showProgress(snap) {
   const c = snap.counts, n = snap.items.length;
   const left = n - c.saved - c.skipped - c.failed - c.cancelled;
   $("overall").value = snap.bytes_total ? snap.bytes_done / snap.bytes_total : (n - left) / n;
-  if (!snap.cancelled) $("overall-text").textContent =
-    `${n - left} of ${n} done · ${fmt.size(snap.bytes_done)} of about ${fmt.size(snap.bytes_total)}`;
+  if (!snap.cancelled) $("overall-text").textContent = snap.reprojecting
+    ? `${n} of ${n} done · reprojecting sets onto a common grid…`
+    : `${n - left} of ${n} done · ${fmt.size(snap.bytes_done)} of about ${fmt.size(snap.bytes_total)}`;
 }
 
 // REQ-27: images without an archive preview get one made from the saved file.
@@ -627,7 +629,9 @@ function finishDownload(snap, error) {
   const c = snap.counts;
   const parts = [`${c.saved} saved`, `${c.skipped} already downloaded`, `${c.failed} failed`];
   if (c.cancelled) parts.push(`${c.cancelled} cancelled`);
-  showDownloadSummary(`${parts.join(", ")}. Folder: ${snap.object_dir}`, c.saved + c.skipped > 0);
+  // REQ-110: one line per reprojected set
+  const reproj = (snap.reprojection || []).map((r) => ` ${r.set}: ${r.message}`).join("");
+  showDownloadSummary(`${parts.join(", ")}. Folder: ${snap.object_dir}.${reproj}`, c.saved + c.skipped > 0);
 }
 
 function showDownloadSummary(text, canOpen) {
@@ -661,6 +665,8 @@ const SETTINGS_FIELDS = [
     { key: "cutout", label: "Cut around the object", type: "check" },
     { key: "cutout_default_arcmin", label: "Cutout box when the object's size is unknown", unit: "′", step: "any" },
     { key: "data_mask", label: "Save a data mask with each image", type: "check" },
+    { key: "reproject", label: "Reproject each set onto a common grid", type: "check",
+      hint: "Copies on the grid of the set's finest image go in a Reprojected folder; the originals are kept." },
   ]],
 ];
 const settingsState = { defaults: null };
@@ -762,6 +768,7 @@ function applySavedSettings(old, now) {
   if (changed("star_repair")) $("opt-repair").checked = now.star_repair;
   if (changed("cutout")) $("opt-cutout").checked = now.cutout;
   if (changed("data_mask")) $("opt-mask").checked = now.data_mask;
+  if (changed("reproject")) $("opt-reproject").checked = now.reproject;
   if (state.target) cutoutLabel(state.target);
   updateSelection();
 }

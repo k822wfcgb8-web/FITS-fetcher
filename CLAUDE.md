@@ -20,5 +20,6 @@ Finds calibrated, linear, multi-filter images of an astronomical object in publi
 - Keep the Status table in `README.md` current when a part changes state.
 
 ## Open items
-- Reprojection onto a common pixel grid: not built.
+- Reprojection built (REQ-105–110). Joining several images of one filter (pawprints, Pan-STARRS across
+  projection cells, 2MASS/WISE neighbours) is not built (Q-100).
 - CADC choices awaiting review: spec Q-89 to Q-93.

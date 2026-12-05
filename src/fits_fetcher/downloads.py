@@ -8,6 +8,8 @@
 - Cancel stops downloads between chunks; partial files stay in the cache so a later download resumes (S-07, S-27).
 - With 'Save a data mask' on, each image gets `<name>_mask.fits` beside it, and images on one grid a combined
   `Grid_<grid>_mask.fits` in each set folder (REQ-101–REQ-103).
+- With 'Reproject onto a common grid' on, each set folder the download saved into is reprojected once every image
+  has finished, into `<set>/Reprojected/` (REQ-105–REQ-110). Planet and moon sets are not (REQ-109).
 """
 from __future__ import annotations
 
@@ -31,6 +33,7 @@ from fits_fetcher.config import Settings
 from fits_fetcher.masks import combine_grid, mask_path, write_mask
 from fits_fetcher.output import object_folder, output_paths, write_credits
 from fits_fetcher.processing import Options, ProcessingError, existing_matches, grid_id, process, save
+from fits_fetcher.reprojection import SetReport, reproject_folder
 from fits_fetcher.transfer import Cancelled, Transfer, TransferError
 
 log = logging.getLogger(__name__)
@@ -55,9 +58,12 @@ class Item:
 
 class DownloadJob:
     def __init__(self, target: Target, items: list[Item], options: Options, settings: Settings,
-                 archives: dict[str, type[Archive]]):
+                 archives: dict[str, type[Archive]], reproject: bool = False):
         self.id = uuid.uuid4().hex[:12]
         self.target, self.items, self.options, self.settings = target, items, options, settings
+        self.reproject = reproject  # REQ-105: a set-level step; each image's own output is never reprojected
+        self.reprojecting = False
+        self.reports: list[SetReport] = []
         self.archives = archives
         self.cancel_event = threading.Event()
         self.transfer = Transfer(settings.cache_dir, self.cancel_event)
@@ -97,6 +103,8 @@ class DownloadJob:
         for it in self.items:
             if it.state not in FINAL:  # never started because Cancel was pressed
                 self._update(it, state="cancelled", message="Cancelled.")
+        if self.reproject:
+            self._reproject_sets()
         if any(it.state in ("saved", "skipped") for it in self.items):
             try:
                 write_credits(self.object_dir)
@@ -104,6 +112,39 @@ class DownloadJob:
                 log.warning("Could not write the credits file in %s: %s", self.object_dir, e)
         with self._lock:
             self.finished = True
+            self.version += 1
+
+    def _reproject_sets(self) -> None:
+        """REQ-105–REQ-110: reproject each set folder this download saved into, once all its images are done."""
+        if self.cancel_event.is_set():
+            return
+        folders: dict[Path, None] = {}
+        for it in self.items:
+            if it.state in ("saved", "skipped") and it.sets:
+                for x in it.paths:
+                    folders.setdefault(Path(x).parent, None)
+        if not folders:
+            return
+        with self._lock:
+            self.reprojecting = True
+            self.version += 1
+        for folder in folders:
+            if self.target.body:  # REQ-109
+                report = SetReport(str(folder), message="Not reprojected: a planet or moon moves between images, "
+                                                        "and the coordinates line up the stars, not the body.")
+            else:
+                try:
+                    report = reproject_folder(folder, self.target.ra, self.target.dec, self.options.data_mask,
+                                              self.cancel_event.is_set)
+                except Exception as e:  # tell the user plainly; the originals are untouched
+                    log.exception("Reprojection of %s failed", folder)
+                    report = SetReport(str(folder), state="failed",
+                                       message=f"Reprojection failed ({type(e).__name__}: {e}). See the log file.")
+            with self._lock:
+                self.reports.append(report)
+                self.version += 1
+        with self._lock:
+            self.reprojecting = False
             self.version += 1
 
     # ---------- one product ----------
@@ -215,7 +256,8 @@ class DownloadJob:
             done = sum(it.total if it.state in ("saved", "skipped") else it.done for it in self.items)
             return {"id": self.id, "version": self.version, "finished": self.finished,
                     "cancelled": self.cancel_event.is_set(), "object_dir": str(self.object_dir),
-                    "counts": counts, "bytes_done": done, "bytes_total": total, "items": items}
+                    "counts": counts, "bytes_done": done, "bytes_total": total, "items": items,
+                    "reprojecting": self.reprojecting, "reprojection": [r.to_dict() for r in self.reports]}
 
 
 class DownloadManager:
@@ -223,9 +265,9 @@ class DownloadManager:
         self.settings, self.archives = settings, archives
         self.jobs: dict[str, DownloadJob] = {}
 
-    def start(self, target: Target, items: list[Item], options: Options) -> DownloadJob:
+    def start(self, target: Target, items: list[Item], options: Options, reproject: bool = False) -> DownloadJob:
         # A copy: settings saved while this job runs don't change where it saves (REQ-66).
-        job = DownloadJob(target, items, options, replace(self.settings), self.archives)
+        job = DownloadJob(target, items, options, replace(self.settings), self.archives, reproject)
         self.jobs[job.id] = job
         for old in list(self.jobs)[:-KEEP_JOBS]:
             if self.jobs[old].finished:

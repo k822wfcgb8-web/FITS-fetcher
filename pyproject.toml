@@ -19,6 +19,7 @@ dependencies = [
     "fastapi>=0.110",
     "uvicorn>=0.29",
     "platformdirs>=4.0",
+    "reproject>=0.13",
 ]
 
 [project.optional-dependencies]

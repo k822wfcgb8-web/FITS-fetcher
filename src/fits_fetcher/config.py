@@ -33,7 +33,7 @@ class Settings:
     star_repair: bool = True                 # REQ-42
     star_repair_max_area: int = 2000         # REQ-38
     star_repair_max_area_bright: int = 50_000  # REQ-67: holes next to bright stars
-    reproject: bool = False                  # REQ-24
+    reproject: bool = False                  # REQ-24, REQ-105: reproject each set into <set>/Reprojected
     cutout: bool = False                     # REQ-25
     cutout_default_arcmin: float = 10.0      # REQ-25/REQ-58 box when the object's size is unknown
     data_mask: bool = False                  # REQ-101: save a DATA + GAPS mask next to each image
@@ -78,7 +78,7 @@ NUMBERS: dict[str, tuple[type, float, float, str]] = {
     "star_repair_max_area_bright": (int, 1, 10_000_000, "pixels"),
     "cutout_default_arcmin": (float, 0.1, 600, "arcmin"),
 }
-SWITCHES = ("mix_instruments", "hst_show_mosaics", "star_repair", "cutout", "data_mask")
+SWITCHES = ("mix_instruments", "hst_show_mosaics", "star_repair", "cutout", "data_mask", "reproject")
 EDITABLE = FOLDERS + tuple(NUMBERS) + SWITCHES
 
 
