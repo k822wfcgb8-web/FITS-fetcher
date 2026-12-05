@@ -1,8 +1,8 @@
 # Specification: Multi-Archive Astronomical Image Retriever for Amateur Image Processing
 
-**Version:** 1.23b (CADC choices awaiting review)
-**Date:** 2026-10-21
-**Status:** All open questions resolved; Q-89–Q-92 (CADC module) were decided while building it and await your review; Q-93 was confirmed by CADC. Remaining *(verify)* items must be checked against archive documentation during implementation.
+**Version:** 1.23c (CADC choices awaiting review)
+**Date:** 2026-12-05
+**Status:** Open: Q-95. Q-89–Q-92 (CADC module) were decided while building it and await your review; Q-93 was confirmed by CADC. Remaining *(verify)* items must be checked against archive documentation during implementation.
 
 > **How to read this draft**
 > - **REQ-xx** is a requirement taken from your request (or a direct consequence of it).
@@ -380,6 +380,7 @@ Some pipelines blank the centres of saturated stars (as NaN or 0), which shows u
 | Q-92 | CADC delivery: **decided at build → box 1.5× the object from CADC's cutout, on the file's grid (REQ-97)** | awaiting review |
 | ~~Q-93~~ | CADC thumbnails: **decided at build → made by the app from a thinned cutout (REQ-98); CADC confirmed the `SUB` step usage (verification step 25)** | — |
 | ~~Q-94~~ | Telling blank pixels and chip gaps from real zeros in PixInsight: **resolved → optional DATA + GAPS mask beside each image, a combined mask per grid, and a 'chip gap' chip (REQ-101–REQ-104)** | — |
+| Q-95 | Suprime-Cam narrow and intermediate bands (seen live, verification step 26): `N-A-L656` (Hα, 656.7 nm) and `I-A-L527` currently show under CADC's own names. Should `N-A-L656` show as **Ha**, so it joins MegaCam's Hα in sets and gets the Hα line label? Other intermediate bands keep CADC's name. | open |
 
 ---
 
@@ -426,3 +427,4 @@ Some pipelines blank the centres of saturated stars (as NaN or 0), which shows u
 | 1.23 | 2026-10-21 | Added and resolved Q-94: optional data mask with DATA and GAPS layers (REQ-101), when it forces a new download (REQ-102), a combined mask per grid (REQ-103), and a 'chip gap' chip (REQ-104). REQ-41 order updated. |
 | 1.23a | 2026-10-21 | Q-93 confirmed by CADC: the thinned-cutout `SUB` usage is correct (REQ-98, verification step 25). Mirrored collections: no CADC list yet; REQ-35 unchanged. |
 | 1.23b | 2026-10-21 | REQ-71: an off-centre area split only by a chip gap is delivered whole, both CCDs in one box. |
+| 1.23c | 2026-12-05 | Added Q-95 (Suprime-Cam Hα filter name) after the live CADC check (verification step 26). |
