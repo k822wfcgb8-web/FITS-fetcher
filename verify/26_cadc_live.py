@@ -1,4 +1,4 @@
-"""Verification 25: the CADC module against live CADC (REQ-95 to REQ-97), 2026-12.
+"""Verification 26: the CADC module against live CADC (REQ-95 to REQ-97), 2026-12.
 
 Checks the quirks met while building the module, for a spread of objects:
 - filter names as CAOM2 gives them (r.MP9601 / r.MP9602, blank Hα/[OIII], Suprime-Cam W-S-*), and any the module
@@ -9,7 +9,7 @@ Checks the quirks met while building the module, for a spread of objects:
 - how many rows TESS and the other excluded mirrors would add at the same position;
 - blank (masked) values in any column the module reads;
 - the module's own search: row count, filters per collection, time, and any exception.
-Run: .venv/bin/python verify/25_cadc_live.py   (output also goes to verify/downloads/25_cadc_live.txt)
+Run: .venv/bin/python verify/26_cadc_live.py   (output also goes to verify/downloads/26_cadc_live.txt)
 """
 import sys
 import time
@@ -26,7 +26,7 @@ from fits_fetcher.resolve import resolve
 
 OBJECTS = ["M51", "M87", "NGC 891", "M42", "M31", "M1", "NGC 7293", "M101", "NGC 4565", "M27", "NGC 7000"]
 COLLS = ("CFHTMEGAPIPE", "CFHTWIRWOLF", "SUBARUCADC")
-out = Path(__file__).parent / "downloads" / "25_cadc_live.txt"
+out = Path(__file__).parent / "downloads" / "26_cadc_live.txt"
 out.parent.mkdir(exist_ok=True)
 log = open(out, "w")
 

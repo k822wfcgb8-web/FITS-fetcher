@@ -129,8 +129,10 @@ def tile(collection: str, product_id: str) -> str:
     """REQ-60: the tile a product belongs to; its filters share one pixel grid (verification step 23).
     'MegaPipe.276.274.G.MP9401' → 'MegaPipe.276.274'; 'G011.035.638+42.345.G' → 'G011.035.638+42.345';
     'GW001.035.637+42.346.K' → 'GW001.035.637+42.346'; 'NGVS+0+0.I2' → 'NGVS+0+0'; 'SCLA.053.265.W-S-G+' →
-    'SCLA.053.265'."""
-    patterns = (r"^(MegaPipe\.\d+\.\d+)\.", r"^(NGVS[+-]\d+[+-]\d+)\.", r"^(GW?\d{3}\.\d{3}\.\d{3}[+-]\d{2}\.\d{3})\.", r"^(SCLA[._].+?)\.[WN]-")
+    'SCLA.053.265';
+    'SCLA.245.289.I-A-L527' → 'SCLA.245.289'; 'W3-2+0.G' (CFHTLS Wide tile in MegaPipe) → 'W3-2+0'."""
+    patterns = (r"^(MegaPipe\.\d+\.\d+)\.", r"^(NGVS[+-]\d+[+-]\d+)\.", r"^(GW?\d{3}\.\d{3}\.\d{3}[+-]\d{2}\.\d{3})\.", r"^(SCLA[._].+?)\.[WNI]-",
+                r"^(W\d[+-]\d+[+-]\d+)\.")
     for p in patterns:
         m = re.match(p, product_id)
         if m:

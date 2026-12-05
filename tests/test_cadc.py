@@ -69,6 +69,14 @@ def fake_tap(monkeypatch):
     ("SUBARUCADC", "W-S-G", "SCLA.053.265.W-S-G+", "g"),
     ("SUBARUCADC", "W-C-RC", "SCLA.155.224.W-C-RC", "Rc"),
     ("SUBARUCADC", "N-A-L656", "SCLA.1.2.N-A-L656", "N-A-L656"),
+    # Seen live (verification 26): every MegaPipe g, r and i variant collapses to one filter (REQ-96), and
+    # Suprime-Cam's intermediate bands keep CADC's name.
+    ("CFHTMEGAPIPE", "r.MP9601", "MegaPipe.276.274.R.MP9601", "r"),
+    ("CFHTMEGAPIPE", "g.MP9402", "MegaPipe.016.263.G.MP9402", "g"),
+    ("CFHTMEGAPIPE", "i.MP9703", "MegaPipe.167.169.I.MP9703", "i"),
+    ("CFHTMEGAPIPE", "i.MP9701", "W3-2+0.I", "i"),
+    ("SUBARUCADC", "I-A-L527", "SCLA.245.289.I-A-L527", "I-A-L527"),
+    ("SUBARUCADC", "W-S-Z+", "SCLA.245.289.W-S-Z+", "z"),
     ("CFHTMEGAPIPE", "", "MegaPipe.1.2.X.MP0000", None),
 ])
 def test_filter_names(coll, band, pid, expected):
@@ -79,6 +87,8 @@ def test_filter_names(coll, band, pid, expected):
     ("MegaPipe.276.274.G.MP9401", "MegaPipe.276.274"), ("G011.035.638+42.345.G", "G011.035.638+42.345"),
     ("GW001.035.637+42.346.K", "GW001.035.637+42.346"), ("SCLA.053.265.W-S-G+", "SCLA.053.265"),
     ("SCLA_035.556+42.350.W-J-V", "SCLA_035.556+42.350"), ("NGVS+0+0.I2", "NGVS+0+0"), ("something", ""),
+    ("SCLA.245.289.I-A-L527", "SCLA.245.289"), ("SCLA_299.900+22.683.N-A-L656", "SCLA_299.900+22.683"),
+    ("W3-2+0.G", "W3-2+0"), ("W1+4-1.Z", "W1+4-1"),
 ])
 def test_tiles(pid, expected):
     assert cadc.tile("X", pid) == expected
@@ -124,6 +134,34 @@ def test_search_applies_selection_rules(fake_tap):
     v = next(p for p in found if p.filter == "V")
     assert (v.telescope, v.instrument) == ("Subaru", "Suprime-Cam") and abs(v.wavelength_um - 0.544) < 1e-9
     assert v.obs_date == "2001-04-01" and v.exptime_s == 1500.0 and v.grid == "SUBARUCADC tile SCLA.276.274 box"
+
+
+def test_blank_values_from_the_archive_dont_break_a_search(monkeypatch):
+    """Verification 26: CAOM2 leaves exposure, limiting magnitude, date and filter name blank (masked) on many rows
+    (2020 MegaPipe tiles have no exposure or date; Suprime-Cam stacks often no depth). A masked table, as pyvo
+    returns it, must still give rows."""
+    from astropy.table import MaskedColumn
+    t = tap_table([
+        {"productID": "MegaPipe.276.274.R.MP9601", "energy_bandpassName": "r.MP9601",
+         "uri": "cadc:CFHTSG/MegaPipe.276.274.R.MP9601.fits"},
+        {"productID": "MegaPipe.276.274.HA.MP9603", "uri": "cadc:CFHTSG/MegaPipe.276.274.HA.MP9603.fits"},
+        {"collection": "SUBARUCADC", "productID": "SCLA.276.274.W-S-I+", "energy_bandpassName": "W-S-I+",
+         "uri": "cadc:SUBARUCADC/SCLA.276.274.W-S-I+.fits.fz", "time_exposure": 300.0, "time_bounds_lower": 57281.0},
+    ])
+    masked = {"time_exposure": [True, True, False], "time_bounds_lower": [True, True, False],
+              "metrics_magLimit": [False, True, True], "energy_bandpassName": [False, True, False],
+              "energy_bounds_lower": [False, True, False], "energy_bounds_upper": [False, True, False],
+              "position_sampleSize": [False, False, True], "contentLength": [True, True, True]}
+    for col, mask in masked.items():
+        t[col] = MaskedColumn(list(t[col]), mask=mask, dtype=object)
+    monkeypatch.setattr(cadc.CadcArchive, "_query", lambda self, target, collections: t)
+    found = {p.filter: p for p in cadc.CadcArchive(Settings()).search(M51, 0.02)}
+    assert set(found) == {"r", "Ha", "i"}
+    r, ha, i = found["r"], found["Ha"], found["i"]
+    assert r.exptime_s is None and r.obs_date == "" and "depth 26.3" in r.product_level
+    assert ha.wavelength_um == 0.659 and ha.band_type == "narrow" and "depth" not in ha.product_level
+    assert i.exptime_s == 300.0 and i.obs_date == "2015-09-16" and i.pixel_scale_arcsec == 0.186  # default scale
+    assert i.grid == "SUBARUCADC tile SCLA.276.274 box" and i.url.endswith(".fits.fz")
 
 
 def test_repeats_keep_the_deepest_of_each_pointing(fake_tap):
