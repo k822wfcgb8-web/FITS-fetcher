@@ -417,7 +417,7 @@ Note what that means for the outage: the registry is **not** a way round a block
 
 **For the CADC module when it is built:** resolve the service URLs from `reg/resource-caps` at start-up (one request, cached for the session) instead of the `TAP = "https://ws.cadc-ccda…/argus"` constant in `21_cadc.py`, and fall back to the last known URL with a message in the log when the registry itself can't be read.
 
-## 23 — Building the CADC module (REQ-95 to REQ-99), 2026-10-20, over Fidium (`23_cadc_module.py` plus a live run of the module)
+## 23 — Building the CADC module (REQ-102 to REQ-99), 2026-10-20, over Fidium (`23_cadc_module.py` plus a live run of the module)
 
 The follow-up to CADC (which services the app needs) was answered only by a copy of the earlier reply, so no further advice came; the module follows that reply and resolves its services from the registry (REQ-99).
 
@@ -462,11 +462,11 @@ Dustin Jenkins at CADC answered the two remaining questions from step 23:
 - **Thinned cutouts.** `SUB=[<extension>][<lower>:<upper>:<step>]` is a valid way to extract by pixel range, with the step optional (default 1). He hadn't used a step as large as 26 but said the usage is correct and fine for thumbnails. The app's thumbnail request, `SUB=[0][x0:x1:n,y0:y1:n]` with n = box width / 200 (REQ-98), is that form, so **Q-93 is confirmed by CADC**.
 - **Mirrored collections.** CADC has no published list of which of its collections mirror other archives; he will ask internally. He suggested tuning the ADQL query to the `argus` TAP service if duplicates are the concern. **No change:** the query names only the collections the app wants (`o.collection IN (…)`), so mirrors are never returned, and `cadc_excluded_collections` (step 21) stays as a safety net. Repeats within CADC's own stacks are dropped after the query (REQ-96). Check the exclusion list against CADC's list if one arrives.
 
-## 26 — The CADC module against live CADC, 11 objects (REQ-95 to REQ-97), 2026-12-05, over Fidium (`26_cadc_live.py`)
+## 26 — The CADC module against live CADC, 11 objects (REQ-102 to REQ-97), 2026-12-05, over Fidium (`26_cadc_live.py`)
 
 Run from the Mac (the cloud sandbox can't reach CADC). Objects: M51, M87, NGC 891, M42, M31, M1, NGC 7293, M101, NGC 4565, M27, NGC 7000. **No exception anywhere; every row had a filter, a wavelength and a box size.** The module's search took 0.7–2.8 s per object; `test_m87_cadc_sets_a_cutout_and_a_preview` passed.
 
-- **Filter names.** MegaPipe has `g.MP9401`/`g.MP9402`, `r.MP9601`/`r.MP9602` and three i filters (`i.MP9701`, `MP9702`, `MP9703`); all collapse to g, r, i as REQ-96 intends. Hα and [OIII] planes (blank names) were read from the product ID at M87 and M31. `gri.MP9605` (M87) is dropped. Suprime-Cam's `W-S-I+`-style names map correctly. **Two Suprime-Cam bands keep CADC's name:** `N-A-L656` (Hα, at M27) and `I-A-L527` (M101): Q-95.
+- **Filter names.** MegaPipe has `g.MP9401`/`g.MP9402`, `r.MP9601`/`r.MP9602` and three i filters (`i.MP9701`, `MP9702`, `MP9703`); all collapse to g, r, i as REQ-96 intends. Hα and [OIII] planes (blank names) were read from the product ID at M87 and M31. `gri.MP9605` (M87) is dropped. Suprime-Cam's `W-S-I+`-style names map correctly. **Two Suprime-Cam bands keep CADC's name:** `N-A-L656` (Hα, at M27) and `I-A-L527` (M101): Q-102.
 - **Tiles.** Two kinds of product ID had no tile, so no Grid letter: `SCLA.245.289.I-A-L527` (the pattern expected `W-` or `N-` after the tile) and the CFHTLS Wide tile **`W3-2+0.G/R/I/U/Z`**, held in CFHTMEGAPIPE. Headers (one range request each) show each shares a grid: the I-A-L527 plane matches the other `SCLA.245.289` planes (10000², CRVAL 210.9512 +54.5, CRPIX 5000); all five `W3-2+0` filters are 20416 × 21400, CRVAL 211.3464169 +54.51025225, CRPIX 10208.5/10700.5, 0.1859″/px (not MegaPipe's 0.1858″, so not the same grid as `MegaPipe.245.289`). **Fixed:** both now get their tile.
 - **Target names** are free text set by observers (`Messier 51`, `NGC5194`, `F2`, `w3.-2-0`, `TAU_A`, `V1057Cyg` at NGC 7000, blank for every WIRWOLF row). The module doesn't use them.
 - **Proposal IDs** are blank on every science row of all three collections (they are CADC's stacks, not proposals). The module doesn't use them.
