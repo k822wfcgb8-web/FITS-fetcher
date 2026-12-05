@@ -417,7 +417,7 @@ Note what that means for the outage: the registry is **not** a way round a block
 
 **For the CADC module when it is built:** resolve the service URLs from `reg/resource-caps` at start-up (one request, cached for the session) instead of the `TAP = "https://ws.cadc-ccda…/argus"` constant in `21_cadc.py`, and fall back to the last known URL with a message in the log when the registry itself can't be read.
 
-## 23 — Building the CADC module (REQ-102 to REQ-99), 2026-10-20, over Fidium (`23_cadc_module.py` plus a live run of the module)
+## 23 — Building the CADC module (REQ-95 to REQ-99), 2026-10-20, over Fidium (`23_cadc_module.py` plus a live run of the module)
 
 The follow-up to CADC (which services the app needs) was answered only by a copy of the earlier reply, so no further advice came; the module follows that reply and resolves its services from the registry (REQ-99).
 
@@ -462,7 +462,7 @@ Dustin Jenkins at CADC answered the two remaining questions from step 23:
 - **Thinned cutouts.** `SUB=[<extension>][<lower>:<upper>:<step>]` is a valid way to extract by pixel range, with the step optional (default 1). He hadn't used a step as large as 26 but said the usage is correct and fine for thumbnails. The app's thumbnail request, `SUB=[0][x0:x1:n,y0:y1:n]` with n = box width / 200 (REQ-98), is that form, so **Q-93 is confirmed by CADC**.
 - **Mirrored collections.** CADC has no published list of which of its collections mirror other archives; he will ask internally. He suggested tuning the ADQL query to the `argus` TAP service if duplicates are the concern. **No change:** the query names only the collections the app wants (`o.collection IN (…)`), so mirrors are never returned, and `cadc_excluded_collections` (step 21) stays as a safety net. Repeats within CADC's own stacks are dropped after the query (REQ-96). Check the exclusion list against CADC's list if one arrives.
 
-## 26 — The CADC module against live CADC, 11 objects (REQ-102 to REQ-97), 2026-12-05, over Fidium (`26_cadc_live.py`)
+## 26 — The CADC module against live CADC, 11 objects (REQ-95 to REQ-97), 2026-12-05, over Fidium (`26_cadc_live.py`)
 
 Run from the Mac (the cloud sandbox can't reach CADC). Objects: M51, M87, NGC 891, M42, M31, M1, NGC 7293, M101, NGC 4565, M27, NGC 7000. **No exception anywhere; every row had a filter, a wavelength and a box size.** The module's search took 0.7–2.8 s per object; `test_m87_cadc_sets_a_cutout_and_a_preview` passed.
 
