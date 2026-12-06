@@ -71,7 +71,7 @@ TELESCOPES = {
 
 # Suprime-Cam filter names → the names the app uses; MegaCam and WIRCam names are taken before the '.'.
 SUPRIME = {"W-J-B": "B", "W-J-V": "V", "W-C-RC": "Rc", "W-C-IC": "Ic", "W-S-G": "g", "W-S-R": "r", "W-S-I": "i",
-           "W-S-Z": "z"}
+           "W-S-Z": "z", "N-A-L656": "Ha"}  # N-A-L656 is Hα (656.7 nm): named as MegaCam's Hα (Q-102)
 # MegaPipe narrowband planes without a filter name or passband in CAOM2: (name, centre µm, width µm). Hα from CFHT's
 # MegaCam filter list (Ha.MP9603); [OIII] from the passband CAOM2 gives the same filter in other planes.
 NAMED_BY_PRODUCT = {"HA": ("Ha", 0.6590, 0.0104), "OIII": ("OIII", 0.5010, 0.0100)}
@@ -112,7 +112,7 @@ def services(timeout: float) -> dict[str, str]:
 
 
 def filter_name(collection: str, bandpass: str, product_id: str) -> str | None:
-    """The app's name for a CADC filter: 'g.MP9401' → 'g', 'Ks.WC8302' → 'Ks', 'W-S-G' → 'g', blank → read from the
+    """The app's name for a CADC filter: 'g.MP9401' → 'g', 'Ks.WC8302' → 'Ks', 'W-S-G' → 'g', 'N-A-L656' → 'Ha', blank → read from the
     product ID ('MegaPipe.366.205.HA.MP9603' → 'Ha'); None for a filter that isn't a colour (gri) or unknown."""
     band = (bandpass or "").strip()
     if collection == "SUBARUCADC":
@@ -129,8 +129,10 @@ def tile(collection: str, product_id: str) -> str:
     """REQ-60: the tile a product belongs to; its filters share one pixel grid (verification step 23).
     'MegaPipe.276.274.G.MP9401' → 'MegaPipe.276.274'; 'G011.035.638+42.345.G' → 'G011.035.638+42.345';
     'GW001.035.637+42.346.K' → 'GW001.035.637+42.346'; 'NGVS+0+0.I2' → 'NGVS+0+0'; 'SCLA.053.265.W-S-G+' →
-    'SCLA.053.265'."""
-    patterns = (r"^(MegaPipe\.\d+\.\d+)\.", r"^(NGVS[+-]\d+[+-]\d+)\.", r"^(GW?\d{3}\.\d{3}\.\d{3}[+-]\d{2}\.\d{3})\.", r"^(SCLA[._].+?)\.[WN]-")
+    'SCLA.053.265';
+    'SCLA.245.289.I-A-L527' → 'SCLA.245.289'; 'W3-2+0.G' (CFHTLS Wide tile in MegaPipe) → 'W3-2+0'."""
+    patterns = (r"^(MegaPipe\.\d+\.\d+)\.", r"^(NGVS[+-]\d+[+-]\d+)\.", r"^(GW?\d{3}\.\d{3}\.\d{3}[+-]\d{2}\.\d{3})\.", r"^(SCLA[._].+?)\.[WNI]-",
+                r"^(W\d[+-]\d+[+-]\d+)\.")
     for p in patterns:
         m = re.match(p, product_id)
         if m:

@@ -10,7 +10,7 @@ Finds calibrated, linear, multi-filter images of an astronomical object in publi
   verify script teaches something new.
 
 ## Run and test
-- Run: `.venv/bin/fits-fetcher` (local server, opens the search page). App output goes to `~/FITS-fetcher`.
+- Run: `.venv/bin/fits-fetcher` (local server, opens the search page). App output goes to `~/Documents/Claude Projects/FITS-Fetcher` by default (settings panel can change it).
 - Tests: `.venv/bin/pytest` (offline). Archive tests: `.venv/bin/pytest -m network`.
 - Add or update a test with every change; keep the offline suite passing.
 
