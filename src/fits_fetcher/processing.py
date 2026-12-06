@@ -2,7 +2,8 @@
 
 Order (REQ-41): read → linearise (REQ-36) → star-core repair (REQ-37–43) → cutout (REQ-25, REQ-58)
 → trim the blank border (REQ-75, REQ-76) → note the data mask (REQ-101) → NaN to 0 (REQ-22) → header (S-22, REQ-23, REQ-42, REQ-54) → compatibility check (REQ-49) → save.
-Reprojection (REQ-24) comes in a later build; `Options.reproject` is recorded as off.
+Reprojection (REQ-24) is a set-level step after this chain (reprojection.py, REQ-108), written to copies, so
+each image's own output always records `FFREPROJ` as off (REQ-105).
 """
 from __future__ import annotations
 
@@ -59,7 +60,7 @@ class Options:
     repair_max_area_bright: int = 50_000  # REQ-67: holes next to bright stars
     cutout: bool = False
     box_arcmin: float = 10.0
-    reproject: bool = False  # REQ-24: not built yet
+    reproject: bool = False  # REQ-105: always off here; reprojected copies are made per set (reprojection.py)
     trim: bool = True        # REQ-75: always on; recorded so files made before trimming are processed again
     data_mask: bool = False  # REQ-101: save a DATA + GAPS mask next to the image
 

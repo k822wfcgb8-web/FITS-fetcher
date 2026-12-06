@@ -65,6 +65,7 @@ class DownloadRequest(BaseModel):
     star_repair: bool
     cutout: bool
     data_mask: bool = False  # REQ-101
+    reproject: bool = False  # REQ-105
 
 
 class FolderRequest(BaseModel):
@@ -232,7 +233,8 @@ def create_app(settings: Settings | None = None, on_quit=None, settings_path: Pa
                           repair_max_area_bright=settings.star_repair_max_area_bright,
                           cutout=req.cutout, data_mask=req.data_mask,
                           box_arcmin=footprint.box_arcmin(target.size_arcmin, settings.cutout_default_arcmin))
-        job = manager.start(target, [Item(_with_grid(known[i.key]), i.sets) for i in req.items], options)
+        job = manager.start(target, [Item(_with_grid(known[i.key]), i.sets) for i in req.items], options,
+                            reproject=req.reproject)
         return job.snapshot()
 
     def _with_grid(p: Product) -> Product:

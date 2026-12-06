@@ -177,7 +177,7 @@ def test_download_gives_each_image_its_grid_footprints(monkeypatch, product):
     monkeypatch.setattr(webapp, "ARCHIVES", {"GOOD": Good})
     app = webapp.create_app(Settings())
     started = []
-    monkeypatch.setattr(webapp.DownloadManager, "start", lambda self, target, items, options: started.extend(items) or
+    monkeypatch.setattr(webapp.DownloadManager, "start", lambda self, target, items, options, **kw: started.extend(items) or
                         type("Job", (), {"snapshot": lambda self: {}})())
     c = TestClient(app)
     c.get("/api/search", params={"ra": 1, "dec": 2, "archives": "GOOD", "min_filters": 2})

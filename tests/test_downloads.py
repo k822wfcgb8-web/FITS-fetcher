@@ -183,3 +183,24 @@ def test_grid_mask_written_for_images_on_one_grid(setup, monkeypatch, product):
         write_mask(folder / name.replace(".fits", "_mask.fits"), np.ones((30, 30), bool), h, name, [])
     job._grid_masks([folder / "F814W.fits"], folder / "F814W.fits")
     assert grid_mask_path(folder, "visit 1").exists()
+
+
+@pytest.mark.parametrize("body", ["", "Jupiter"])
+def test_download_reprojects_each_set(setup, body):
+    """REQ-105–REQ-110: each set folder saved into is reprojected into <set>/Reprojected once all images are done."""
+    c, sets, Fake, obj, _ = setup
+    ks = keys(sets)[:3]
+    r = c.post("/api/download", json={"target": {**TARGET, "body": body}, "star_repair": True, "cutout": False,
+                                      "reproject": True, "items": [{"key": k, "sets": ["SetA"]} for k in ks]})
+    end = events(c.get(f"/api/download/{r.json()['id']}/events").text)[-1][1]
+    assert end["counts"]["saved"] == 3
+    (rep,) = end["reprojection"]
+    assert rep["set"] == "SetA"
+    if body:  # REQ-109: planets and moons are not reprojected
+        assert rep["state"] == "skipped" and not (obj / "SetA" / "Reprojected").exists()
+        return
+    assert rep["state"] == "done"
+    assert len(list((obj / "SetA" / "Reprojected").glob("*.fits"))) == 3
+    # The originals record no reprojection, so a download without it needs nothing new (REQ-105).
+    _, end2 = download(c, [(k, ["SetA"]) for k in ks])
+    assert end2["counts"]["skipped"] == 3 and end2["reprojection"] == []

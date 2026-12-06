@@ -18,7 +18,7 @@ archives are in [verify/FINDINGS.md](verify/FINDINGS.md).
 | Colour sets, filters, pixel-grid groups, coverage, previews, selection | Working |
 | Download, science-image extraction, linearisation, star-core repair, cut-outs, blank-border trim | Working |
 | CADC search: CFHT MegaCam and WIRCam stacks, Subaru Suprime-Cam stacks | Working (choices awaiting review: spec Q-89–Q-93) |
-| Reprojection onto a common pixel grid | Not built yet |
+| Reprojection of each set onto its finest image's grid (copies in `Reprojected/`) | Working |
 
 ## Install
 

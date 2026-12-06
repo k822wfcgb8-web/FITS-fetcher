@@ -103,7 +103,7 @@
           <label class="check"><input id="opt-repair" type="checkbox"> Repair star cores</label>
           <label class="check"><input id="opt-cutout" type="checkbox"> <span id="opt-cutout-label">Cut around the object</span></label>
           <label class="check" title="Saves <name>_mask.fits beside each image: a DATA layer (white where the image has real data) and a GAPS layer (white on blank strips inside the field, such as chip gaps). Images on one grid also get a combined Grid mask."><input id="opt-mask" type="checkbox"> Save a data mask</label>
-          <label class="check unavailable"><input type="checkbox" disabled> Reproject onto a common grid (not built yet)</label>
+          <label class="check" title="Once the download finishes, every image in each set is resampled onto the grid of its finest image and saved in a Reprojected folder inside the set folder. The originals are kept. Not done for planets and moons."><input id="opt-reproject" type="checkbox"> Reproject onto a common grid</label>
           <span class="grow"></span>
           <button id="download" disabled>Download selected</button>
           <button id="download-cancel" class="secondary" hidden>Cancel download</button>
