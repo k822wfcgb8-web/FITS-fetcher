@@ -71,7 +71,7 @@ TELESCOPES = {
 
 # Suprime-Cam filter names → the names the app uses; MegaCam and WIRCam names are taken before the '.'.
 SUPRIME = {"W-J-B": "B", "W-J-V": "V", "W-C-RC": "Rc", "W-C-IC": "Ic", "W-S-G": "g", "W-S-R": "r", "W-S-I": "i",
-           "W-S-Z": "z"}
+           "W-S-Z": "z", "N-A-L656": "Ha"}  # N-A-L656 is Hα (656.7 nm): named as MegaCam's Hα (Q-102)
 # MegaPipe narrowband planes without a filter name or passband in CAOM2: (name, centre µm, width µm). Hα from CFHT's
 # MegaCam filter list (Ha.MP9603); [OIII] from the passband CAOM2 gives the same filter in other planes.
 NAMED_BY_PRODUCT = {"HA": ("Ha", 0.6590, 0.0104), "OIII": ("OIII", 0.5010, 0.0100)}
@@ -112,7 +112,7 @@ def services(timeout: float) -> dict[str, str]:
 
 
 def filter_name(collection: str, bandpass: str, product_id: str) -> str | None:
-    """The app's name for a CADC filter: 'g.MP9401' → 'g', 'Ks.WC8302' → 'Ks', 'W-S-G' → 'g', blank → read from the
+    """The app's name for a CADC filter: 'g.MP9401' → 'g', 'Ks.WC8302' → 'Ks', 'W-S-G' → 'g', 'N-A-L656' → 'Ha', blank → read from the
     product ID ('MegaPipe.366.205.HA.MP9603' → 'Ha'); None for a filter that isn't a colour (gri) or unknown."""
     band = (bandpass or "").strip()
     if collection == "SUBARUCADC":

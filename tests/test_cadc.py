@@ -68,7 +68,7 @@ def fake_tap(monkeypatch):
     ("CFHTWIRWOLF", "Ks.WC8302", "GW001.035.637+42.346.K", "Ks"),
     ("SUBARUCADC", "W-S-G", "SCLA.053.265.W-S-G+", "g"),
     ("SUBARUCADC", "W-C-RC", "SCLA.155.224.W-C-RC", "Rc"),
-    ("SUBARUCADC", "N-A-L656", "SCLA.1.2.N-A-L656", "N-A-L656"),
+    ("SUBARUCADC", "N-A-L656", "SCLA.1.2.N-A-L656", "Ha"),  # Hα, named as MegaCam's (Q-102)
     # Seen live (verification 26): every MegaPipe g, r and i variant collapses to one filter (REQ-96), and
     # Suprime-Cam's intermediate bands keep CADC's name.
     ("CFHTMEGAPIPE", "r.MP9601", "MegaPipe.276.274.R.MP9601", "r"),
@@ -162,6 +162,17 @@ def test_blank_values_from_the_archive_dont_break_a_search(monkeypatch):
     assert ha.wavelength_um == 0.659 and ha.band_type == "narrow" and "depth" not in ha.product_level
     assert i.exptime_s == 300.0 and i.obs_date == "2015-09-16" and i.pixel_scale_arcsec == 0.186  # default scale
     assert i.grid == "SUBARUCADC tile SCLA.276.274 box" and i.url.endswith(".fits.fz")
+
+
+def test_suprime_cam_halpha_is_named_ha(fake_tap):
+    """Q-102: Suprime-Cam's N-A-L656 shows as Ha, narrow, with the Hα line label; its wavelength is CAOM2's."""
+    fake_tap([{"collection": "SUBARUCADC", "productID": "SCLA.554.225.N-A-L656", "energy_bandpassName": "N-A-L656",
+               "energy_bounds_lower": 6.502e-7, "energy_bounds_upper": 6.632e-7, "position_sampleSize": 0.186,
+               "uri": "cadc:SUBARUCADC/SCLA.554.225.N-A-L656.fits.fz"}])
+    (p,) = cadc.CadcArchive(Settings()).search(M51, 0.02)
+    assert (p.instrument, p.filter, p.band_type) == ("Suprime-Cam", "Ha", "narrow")
+    assert abs(p.wavelength_um - 0.6567) < 1e-9 and line_for(p.wavelength_um, filter_name="Ha") == "Hα"
+    assert p.grid == "SUBARUCADC tile SCLA.554.225 box"
 
 
 def test_repeats_keep_the_deepest_of_each_pointing(fake_tap):
